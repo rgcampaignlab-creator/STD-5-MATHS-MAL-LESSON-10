@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ഗണിതം - STD 5 Learning App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: 'Manjari', sans-serif; background-color: #f0fdf4; color: #0f172a; }
+        .app-container { max-width: 800px; margin: 0 auto; min-height: 100vh; background-color: #ffffff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); position: relative; overflow-x: hidden; }
+        .screen { display: none; padding: 20px; animation: fadeIn 0.3s ease-in-out; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .btn-main { padding: 12px 20px; border-radius: 12px; font-weight: bold; font-size: 1.02rem; transition: all 0.2s; display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; color: white; box-shadow: 0 4px 0 rgba(0,0,0,0.2); text-align: left; }
+        .btn-main:active { transform: translateY(4px); box-shadow: none; }
+        .btn-action { background-color: #10b981; color: white; padding: 10px 20px; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 0 #059669; transition: all 0.2s; cursor: pointer; }
+        .btn-action:active { transform: translateY(4px); box-shadow: none; }
+        .header { background-color: #047857; color: white; padding: 16px; display: flex; justify-content: space-between; align-items: center; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .header h1 { font-size: 1.2rem; font-weight: 700; margin: 0; }
+        .back-btn { background: rgba(255,255,255,0.2); border: none; color: white; font-size: 1.2rem; cursor: pointer; padding: 4px 12px; border-radius: 8px; }
+        .category-card { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 16px; margin-bottom: 20px; }
+        .category-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 16px; border-bottom: 2px dashed #cbd5e1; padding-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .content-card { background-color: #ffffff; border: 2px solid #a7f3d0; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .shape-btn, .match-item, .quiz-opt { padding: 12px; background-color: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s; }
+        .shape-btn:hover, .quiz-opt:hover { background-color: #e2e8f0; }
+        .match-item.selected { background-color: #bae6fd; border-color: #0284c7; }
+        .match-item.matched { background-color: #bbf7d0; border-color: #16a34a; color: #16a34a; cursor: default; }
+        .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .memory-card { aspect-ratio: 1; background-color: #3b82f6; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: transparent; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 0 #2563eb; }
+        .memory-card.revealed, .memory-card.matched { background-color: #ffffff; color: #1f2937; border: 2px solid #3b82f6; transform: rotateY(180deg); box-shadow: none; }
+        .memory-card.matched { background-color: #d1fae5; border-color: #059669; }
+        .memory-card .content { transform: rotateY(180deg); }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background-color: #1e293b; color: white; padding: 12px 24px; border-radius: 8px; z-index: 1000; display: none; opacity: 0; transition: opacity 0.3s; font-weight: bold; max-width: 90%; text-align:center; }
+        .toast.show { display: block; opacity: 1; }
+        input.game-input { width: 100%; padding: 10px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 1.1rem; text-align: center; font-weight: bold; margin-bottom: 10px; }
+        input.game-input:focus { outline: none; border-color: #10b981; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+
+    <div id="homeScreen" class="screen active">
+        <div class="text-center mb-6 pt-2">
+            <h1 class="text-3xl font-bold text-emerald-800 mb-1">ഗണിതം - STD 5</h1>
+            <p class="text-emerald-600 font-bold mb-3">യൂണിറ്റ് 10: ചതുരക്കണക്കുകൾ</p>
+        </div>
+
+        <div class="category-card border-blue-200">
+            <h3 class="category-title text-blue-800">📐 1. ചുറ്റളവും പരപ്പളവും</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <button class="btn-main bg-blue-500" onclick="showScreen('learnScreen')"><span class="text-2xl">📖</span> പാഠഭാഗങ്ങൾ (Notes)</button>
+                <button class="btn-main bg-cyan-500" onclick="initPerimeter(); showScreen('perimeterScreen')"><span class="text-2xl">📏</span> ചുറ്റളവ് ഗെയിം</button>
+                <button class="btn-main bg-sky-500" onclick="initArea(); showScreen('areaScreen')"><span class="text-2xl">🟩</span> പരപ്പളവ് ഗെയിം</button>
+                <button class="btn-main bg-indigo-500" onclick="initDrawRect(); showScreen('drawRectScreen')"><span class="text-2xl">✏️</span> ചതുരം കണ്ടെത്തൽ</button>
+            </div>
+        </div>
+
+        <div class="category-card border-pink-200">
+            <h3 class="category-title text-pink-800">🧩 2. സങ്കീർണ്ണ രൂപങ്ങൾ</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <button class="btn-main bg-pink-500" onclick="initComposite(); showScreen('compositeScreen')"><span class="text-2xl">🔷</span> L-രൂപം കണക്ക്</button>
+                <button class="btn-main bg-rose-500" onclick="initSquareCount(); showScreen('squareCountScreen')"><span class="text-2xl">🔢</span> ചതുരശ്ര എണ്ണൽ ഗെയിം</button>
+                <button class="btn-main bg-fuchsia-500" onclick="initMemoryGame(); showScreen('memoryScreen')"><span class="text-2xl">🃏</span> മെമ്മറി ഗെയിം</button>
+                <button class="btn-main bg-red-400" onclick="showScreen('matchScreen')"><span class="text-2xl">🔄</span> ക്രോസ് മാത്സ്</button>
+            </div>
+        </div>
+
+        <div class="category-card border-emerald-200">
+            <h3 class="category-title text-emerald-800">📝 3. പരീക്ഷാ കോർണർ</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <button class="btn-main bg-teal-500" onclick="initQuiz(); showScreen('quizScreen')"><span class="text-2xl">❓</span> മെഗാ ക്വിസ്</button>
+                <button class="btn-main bg-green-500" onclick="showScreen('modelQPScreen')"><span class="text-2xl">📋</span> മോഡൽ ചോദ്യപേപ്പർ</button>
+                <button class="btn-main bg-emerald-600" onclick="showScreen('unitTestScreen')"><span class="text-2xl">📄</span> യൂണിറ്റ് ടെസ്റ്റ്</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="learnScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅ Home</button><h1>പാഠഭാഗങ്ങൾ</h1></div>
+
+        <div class="content-card">
+            <h3 class="text-xl font-bold text-blue-700 mb-2">📏 ചുറ്റളവ് (Perimeter)</h3>
+            <p class="text-sm mb-2">ചതുരത്തിന്റെ ചുറ്റുമായി എടുക്കുന്ന അളവാണ് ചുറ്റളവ്. നീളം 5 സെ.മീ, ഉയരം 3 സെ.മീ ആയ ചതുരത്തിന്റെ ചുറ്റളവ് = 5+3+5+3 = 16 സെ.മീ.</p>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-sm font-semibold text-blue-900">ചതുരത്തിന്റെ ചുറ്റളവ്, വശങ്ങളുടെ നീളങ്ങളുടെ തുകയുടെ രണ്ടു മടങ്ങാണ്. (നീളം+ഉയരം)×2</div>
+        </div>
+
+        <div class="content-card">
+            <h3 class="text-xl font-bold text-emerald-700 mb-2">🟩 പരപ്പളവ് (Area)</h3>
+            <p class="text-sm mb-2">വശങ്ങളുടെ നീളം 1 സെ.മീ ആയ സമചതുരത്തിന്റെ പരപ്പളവ് 1 ചതുരശ്രസെന്റിമീറ്റർ (square cm) എന്ന് പറയുന്നു. അതുപോലുള്ള 1 മീറ്റർ വശമുള്ള സമചതുരത്തിന്റെ പരപ്പളവ് 1 ചതുരശ്രമീറ്റർ.</p>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-sm font-semibold text-emerald-900">ചതുരത്തിന്റെ പരപ്പളവ്, വശങ്ങളുടെ നീളങ്ങളുടെ ഗുണനഫലമാണ്. നീളം × ഉയരം</div>
+            <p class="text-sm mt-2">5 സെ.മീ × 3 സെ.മീ ചതുരത്തിന്റെ പരപ്പളവ് = 5×3 = 15 ചതുരശ്രസെന്റിമീറ്റർ.</p>
+        </div>
+
+        <div class="content-card">
+            <h3 class="text-xl font-bold text-purple-700 mb-2">🔷 സങ്കീർണ്ണ രൂപങ്ങൾ</h3>
+            <p class="text-sm mb-2">L-ആകൃതിയിലുള്ള രൂപങ്ങളുടെ പരപ്പളവ് കണക്കാക്കാൻ, ആ രൂപത്തെ രണ്ട് ചതുരങ്ങളായി പിരിച്ച് ഓരോന്നിന്റെയും പരപ്പളവ് കൂട്ടിയാൽ മതി. അല്ലെങ്കിൽ ഒരു വലിയ ചതുരത്തിൽ നിന്ന് ചെറിയ ചതുരം കുറച്ചാലും മതി.</p>
+            <p class="text-sm">ഒരു ചതുരത്തിൽനിന്ന് ചെറിയൊരു ചതുരം വെട്ടിമാറ്റിയപ്പോൾ പരപ്പളവ് കുറഞ്ഞെങ്കിലും, ചുറ്റളവിൽ മാറ്റമൊന്നും വന്നില്ല എന്നത് ശ്രദ്ധേയമായ കാര്യമാണ്.</p>
+        </div>
+    </div>
+
+    <!-- Perimeter Game -->
+    <div id="perimeterScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅ Home</button><h1>ചുറ്റളവ് ഗെയിം</h1></div>
+        <div class="content-card text-center">
+            <svg id="perimSvg" viewBox="0 0 220 160" class="mx-auto mb-4" style="max-width:220px;"></svg>
+            <p class="font-bold text-gray-700 mb-2">ചുറ്റളവ് എത്ര? (സെ.മീ)</p>
+            <input type="number" id="perimInput" class="game-input w-40 mx-auto text-xl">
+            <div class="flex gap-2 justify-center mt-2">
+                <button class="btn-action flex-1" onclick="checkPerimeter()">പരിശോധിക്കുക</button>
+                <button class="bg-gray-200 text-gray-700 font-bold px-4 rounded-lg" onclick="initPerimeter()">Next ⏭️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Area Game -->
+    <div id="areaScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅ Home</button><h1>പരപ്പളവ് ഗെയിം</h1></div>
+        <div class="content-card text-center">
+            <svg id="areaSvg" viewBox="0 0 220 160" class="mx-auto mb-4" style="max-width:220px;"></svg>
+            <p class="font-bold text-gray-700 mb-2">പരപ്പളവ് എത്ര? (ചതുരശ്ര സെ.മീ)</p>
+            <input type="number" id="areaInput" class="game-input w-40 mx-auto text-xl">
+            <div class="flex gap-2 justify-center mt-2">
+                <button class="btn-action flex-1" onclick="checkArea()">പരിശോധിക്കുക</button>
+                <button class="bg-gray-200 text-gray-700 font-bold px-4 rounded-lg" onclick="initArea()">Next ⏭️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Draw Rectangle Dimensions -->
+    <div id="drawRectScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅ Home</button><h1>ചതുരം കണ്ടെത്തൽ</h1></div>
+        <div class="content-card text-center">
+            <p id="drTask" class="font-bold text-indigo-800 text-lg mb-4"></p>
+            <div class="flex gap-2 justify-center mb-2">
+                <input type="number" id="drLen" class="game-input w-28" placeholder="നീളം">
+                <input type="number" id="drHt" class="game-input w-28" placeholder="ഉയരം">
+            </div>
+            <div class="flex gap-2 justify-center mt-2">
+                <button class="btn-action flex-1" onclick="checkDrawRect()">പരിശോധിക്കുക</button>
+                <button class="bg-gray-200 text-gray-700 font-bold px-4 rounded-lg" onclick="initDrawRect()">Next ⏭️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Composite Shape Game -->
+    <div id="compositeScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅ Home</button><h1>L-രൂപം കണക്ക്</h1></div>
+        <div class="content-card text-center">
+            <svg id="compSvg" viewBox="0 0 220 200" class="mx-auto mb-4" style="max-width:220px;"></svg>
+            <div class="flex gap-2 justify-center mb-2">
+                <input type="number" id="compArea" class="game-input w-28" placeholder="പരപ്പളവ്">
+                <input type="number" id="compPerim" class="game-input w-28" placeholder="ചുറ്റളവ്">
+            </div>
+            <div class="flex gap-2 justify-center mt-2">
+                <button class="btn-action flex-1" onclick="checkComposite()">പരിശോധിക്കുക</button>
+                <button class="bg-gray-200 text-gray-700 font-bold px-4 rounded-lg" onclick="initComposite()">Next ⏭️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Square Count Game -->
+    <div id="squareCountScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅ Home</button><h1>ചതുരശ്ര എണ്ണൽ ഗെയിം</h1></div>
+        <div class="content-card text-center">
+            <p class="font-bold text-gray-700 mb-4">1 സെ.മീ വശമുള്ള സമചതുരങ്ങൾ ചേർത്ത് വച്ചിരിക്കുന്ന ചതുരത്തിലെ ചതുരശ്രങ്ങളുടെ എണ്ണം (പരപ്പളവ്) കണ്ടെത്തുക.</p>
+            <div id="sqCountGrid" class="inline-grid gap-1 mb-4 mx-auto"></div>
+            <input type="number" id="sqCountInput" class="game-input w-40 mx-auto text-xl">
+            <div class="flex gap-2 justify-center mt-2">
+                <button class="btn-action flex-1" onclick="checkSquareCount()">പരിശോധിക്കുക</button>
+                <button class="bg-gray-200 text-gray-700 font-bold px-4 rounded-lg" onclick="initSquareCount()">Next ⏭️</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="memoryScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>മെമ്മറി ഗെയിം</h1></div>
+        <div class="content-card text-center">
+            <p class="font-bold text-gray-700 mb-4">ചതുരവും ചുറ്റളവും/പരപ്പളവും പൊരുത്തപ്പെടുത്തുക!</p>
+            <div class="memory-grid" id="memoryGrid"></div>
+            <div class="flex justify-between items-center mt-4">
+                <p id="memoryMoves" class="font-bold text-emerald-600 text-lg">നീക്കങ്ങൾ: 0</p>
+                <button class="btn-action" onclick="initMemoryGame()">Restart 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="matchScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>ക്രോസ് മാത്സ്</h1></div>
+        <div class="content-card">
+            <p class="text-center mb-6 font-bold text-gray-700 text-lg">പദവും അർത്ഥവും പൊരുത്തപ്പെടുത്തുക</p>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="flex flex-col gap-3" id="match-left">
+                    <div class="match-item" data-id="perim" onclick="selectMatchItem('left', this)">ചുറ്റളവ്</div>
+                    <div class="match-item" data-id="area" onclick="selectMatchItem('left', this)">പരപ്പളവ്</div>
+                    <div class="match-item" data-id="sqcm" onclick="selectMatchItem('left', this)">ചതുരശ്രസെന്റിമീറ്റർ</div>
+                    <div class="match-item" data-id="perimf" onclick="selectMatchItem('left', this)">ചുറ്റളവ് കണക്കാക്കൽ</div>
+                    <div class="match-item" data-id="areaf" onclick="selectMatchItem('left', this)">പരപ്പളവ് കണക്കാക്കൽ</div>
+                </div>
+                <div class="flex flex-col gap-3" id="match-right">
+                    <div class="match-item" data-id="areaf" onclick="selectMatchItem('right', this)">നീളം × ഉയരം</div>
+                    <div class="match-item" data-id="area" onclick="selectMatchItem('right', this)">രൂപത്തിന്റെ ഉള്ളിലുള്ള സ്ഥലത്തിന്റെ അളവ്</div>
+                    <div class="match-item" data-id="perim" onclick="selectMatchItem('right', this)">രൂപത്തിന്റെ ചുറ്റുമുള്ള അളവ്</div>
+                    <div class="match-item" data-id="sqcm" onclick="selectMatchItem('right', this)">1cm വശമുള്ള സമചതുരത്തിന്റെ പരപ്പളവ്</div>
+                    <div class="match-item" data-id="perimf" onclick="selectMatchItem('right', this)">(നീളം+ഉയരം) × 2</div>
+                </div>
+            </div>
+            <button class="btn-action w-full mt-6 py-3" onclick="resetMatch()">Reset Game 🔄</button>
+        </div>
+    </div>
+
+    <div id="quizScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>മെഗാ ക്വിസ്</h1><div id="quizProgress" class="font-bold bg-white text-emerald-700 px-3 py-1 rounded-lg">1/12</div></div>
+        <div class="content-card min-h-[300px] flex flex-col justify-center">
+            <div id="quizQuestionArea">
+                <h3 id="questionText" class="font-bold text-xl mb-8 text-gray-800 leading-relaxed">ചോദ്യം വരുന്നു...</h3>
+                <div id="optionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+            <div id="quizResultArea" style="display:none;" class="text-center py-4">
+                <div class="text-7xl mb-4">🏆</div>
+                <h2 class="text-3xl font-bold text-emerald-600 mb-3">ക്വിസ് പൂർത്തിയായി!</h2>
+                <p class="text-xl font-bold mb-8 text-gray-700">നിങ്ങളുടെ സ്കോർ: <span id="finalScore" class="text-4xl text-blue-600 mx-2">0</span> / 12</p>
+                <button class="btn-action w-full py-4 text-xl" onclick="initQuiz()">വീണ്ടും കളിക്കാം 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modelQPScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>മോഡൽ ചോദ്യപേപ്പർ</h1></div>
+        <div class="content-card">
+            <div class="text-center mb-6 border-b-2 border-gray-300 pb-2">
+                <h2 class="text-2xl font-bold text-emerald-800">മോഡൽ ചോദ്യപേപ്പർ - ഗണിതം</h2>
+                <p class="font-bold text-gray-500">ക്ലാസ്സ് 5 | യൂണിറ്റ് 10: ചതുരക്കണക്കുകൾ | സമയം: 45 മിനിറ്റ്</p>
+            </div>
+            <div class="space-y-6 text-gray-800">
+                <div>
+                    <h3 class="font-bold text-lg mb-2 text-blue-800">1. ശരിയായ ഉത്തരം തിരഞ്ഞെടുക്കുക:</h3>
+                    <ul class="list-none space-y-4 ml-2">
+                        <li>എ) 6cm × 3cm ചതുരത്തിന്റെ ചുറ്റളവ്?<br><span class="text-sm font-semibold text-gray-600">( 9 , 18 , 18cm² )</span></li>
+                        <li>ബി) 6cm × 3cm ചതുരത്തിന്റെ പരപ്പളവ്?<br><span class="text-sm font-semibold text-gray-600">( 9cm² , 18cm , 18cm² )</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg mb-2 text-blue-800">2. പൂരിപ്പിക്കുക:</h3>
+                    <ul class="list-none space-y-3 ml-2">
+                        <li>എ) ചതുരത്തിന്റെ ചുറ്റളവ് = (നീളം+ഉയരം) × _____</li>
+                        <li>ബി) ചതുരത്തിന്റെ പരപ്പളവ് = നീളം × _____</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg mb-2 text-blue-800">3. കണക്കുകൂട്ടുക:</h3>
+                    <ul class="list-none space-y-3 ml-2">
+                        <li>എ) 12cm, 5cm വശങ്ങളുള്ള ചതുരത്തിന്റെ പരപ്പളവ് കാണുക.</li>
+                        <li>ബി) 25m, 15m വശങ്ങളുള്ള ചതുരത്തിന്റെ ചുറ്റളവ് കാണുക.</li>
+                    </ul>
+                </div>
+            </div>
+            <button class="btn-action w-full mt-8 py-3 text-lg" onclick="document.getElementById('modelAnswers').classList.toggle('hidden')">ഉത്തരങ്ങൾ കാണുക 👁️</button>
+            <div id="modelAnswers" class="mt-6 p-5 bg-green-50 rounded-xl hidden border-2 border-green-200 text-green-900">
+                <h4 class="font-bold mb-3 text-xl border-b border-green-300 pb-2">ഉത്തരങ്ങൾ:</h4>
+                <p class="font-bold mb-1">1.</p><p class="ml-4 mb-2">എ) 18<br>ബി) 18cm²</p>
+                <p class="font-bold mb-1">2.</p><p class="ml-4 mb-2">എ) 2<br>ബി) ഉയരം</p>
+                <p class="font-bold mb-1">3.</p><p class="ml-4 mb-2">എ) 60cm²<br>ബി) 80m</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="unitTestScreen" class="screen">
+        <div class="header no-print"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>യൂണിറ്റ് ടെസ്റ്റ്</h1></div>
+        <div class="flex gap-3 mb-6 no-print px-4">
+            <button class="flex-1 bg-blue-100 text-blue-700 py-3 rounded-xl font-bold border border-blue-300 shadow-sm hover:bg-blue-200 transition" onclick="window.print()">🖨️ പ്രിന്റ് (Print)</button>
+            <button class="flex-1 bg-red-100 text-red-700 py-3 rounded-xl font-bold border border-red-300 shadow-sm hover:bg-red-200 transition" onclick="downloadPDF()">⬇️ PDF ഡൗൺലോഡ്</button>
+        </div>
+        <div class="content-card text-sm mx-4 bg-white" id="printableQP" style="padding: 30px;">
+            <div class="text-center mb-6 border-b-2 border-black pb-3">
+                <h2 class="text-2xl font-bold uppercase tracking-wide">യൂണിറ്റ് മൂല്യനിർണ്ണയം</h2>
+                <h3 class="font-bold mt-2 text-lg">ഗണിതം - ക്ലാസ് 5 | ചതുരക്കണക്കുകൾ</h3>
+            </div>
+            <div class="space-y-6 text-base">
+                <div>
+                    <h3 class="font-bold mb-3">1. കണക്കുകൂട്ടുക (4 സ്കോർ)</h3>
+                    <p class="mb-2">എ) 10cm, 10cm വശങ്ങളുള്ള ചതുരത്തിന്റെ പരപ്പളവ് കാണുക.</p>
+                    <p>ബി) 8m, 5m വശങ്ങളുള്ള ചതുരത്തിന്റെ ചുറ്റളവ് കാണുക.</p>
+                </div>
+                <div>
+                    <h3 class="font-bold mb-3">2. ചതുരം വരയ്ക്കുക (4 സ്കോർ)</h3>
+                    <p class="mb-2">എ) 12 ചതുരശ്രസെന്റിമീറ്റർ പരപ്പളവും 14 സെന്റിമീറ്റർ ചുറ്റളവും ഉള്ള ചതുരത്തിന്റെ വശങ്ങൾ കണ്ടെത്തുക.</p>
+                </div>
+                <div>
+                    <h3 class="font-bold mb-3">3. സങ്കീർണ്ണരൂപം (4 സ്കോർ)</h3>
+                    <p class="mb-2">4cm × 5cm ചതുരത്തിൽ നിന്ന് 2cm × 3cm ചതുരം വെട്ടിമാറ്റിയാൽ, ബാക്കി ഭാഗത്തിന്റെ പരപ്പളവ് എത്ര?</p>
+                </div>
+                <div>
+                    <h3 class="font-bold mb-3">4. ജീവിത കണക്ക് (4 സ്കോർ)</h3>
+                    <p class="leading-relaxed">ഒരു ക്ലാസ് മുറിയുടെ നീളം 6 മീറ്ററും ഉയരം (വീതി) 5 മീറ്ററും ആണ്. അതിന്റെ പരപ്പളവും ചുറ്റളവും കാണുക.</p>
+                    <div class="mt-8 border-b border-dashed border-gray-500 w-full"></div>
+                    <div class="mt-10 border-b border-dashed border-gray-500 w-full"></div>
+                </div>
+            </div>
+            <div class="mt-10 text-center font-bold text-gray-500">***</div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Message</div>
+</div>
+
+<script>
+    function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo({top:0, behavior:'smooth'}); }
+    function showToast(msg, duration=2500, isSuccess=true) { const t = document.getElementById('toast'); t.innerText = msg; t.style.backgroundColor = isSuccess ? '#10b981' : '#ef4444'; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), duration); }
+
+    /* PERIMETER GAME */
+    let perimL, perimH;
+    function initPerimeter() {
+        perimL = Math.floor(Math.random()*10)+4; perimH = Math.floor(Math.random()*8)+2;
+        const scale = 140/Math.max(perimL,perimH);
+        const w = perimL*scale, h = perimH*scale;
+        document.getElementById('perimSvg').innerHTML = `<rect x="30" y="20" width="${w}" height="${h}" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="3"/>
+        <text x="${30+w/2}" y="15" text-anchor="middle" font-weight="bold" font-size="14">${perimL} സെമീ</text>
+        <text x="20" y="${20+h/2}" text-anchor="middle" font-weight="bold" font-size="14" transform="rotate(-90,20,${20+h/2})">${perimH} സെമീ</text>`;
+        document.getElementById('perimInput').value = '';
+    }
+    function checkPerimeter() { const expected = (perimL+perimH)*2; if (parseInt(document.getElementById('perimInput').value)===expected) { showToast('ശരി! ✅'); setTimeout(initPerimeter, 1200); } else showToast(`തെറ്റാണ്, ഉത്തരം ${expected}`, 2200, false); }
+    initPerimeter();
+
+    /* AREA GAME */
+    let areaL, areaH;
+    function initArea() {
+        areaL = Math.floor(Math.random()*10)+3; areaH = Math.floor(Math.random()*8)+2;
+        const scale = 140/Math.max(areaL,areaH);
+        const w = areaL*scale, h = areaH*scale;
+        document.getElementById('areaSvg').innerHTML = `<rect x="30" y="20" width="${w}" height="${h}" fill="#bbf7d0" stroke="#15803d" stroke-width="3"/>
+        <text x="${30+w/2}" y="15" text-anchor="middle" font-weight="bold" font-size="14">${areaL} സെമീ</text>
+        <text x="20" y="${20+h/2}" text-anchor="middle" font-weight="bold" font-size="14" transform="rotate(-90,20,${20+h/2})">${areaH} സെമീ</text>`;
+        document.getElementById('areaInput').value = '';
+    }
+    function checkArea() { const expected = areaL*areaH; if (parseInt(document.getElementById('areaInput').value)===expected) { showToast('ശരി! ✅'); setTimeout(initArea, 1200); } else showToast(`തെറ്റാണ്, ഉത്തരം ${expected}`, 2200, false); }
+    initArea();
+
+    /* DRAW RECT (find dimensions given area & perimeter) */
+    const drTasks = [
+        { area:12, perim:14, l:6, h:2 }, { area:12, perim:16, l:4, h:3 },
+        { area:5, perim:12, l:5, h:1 }, { area:8, perim:12, l:4, h:2 },
+        { area:9, perim:12, l:3, h:3 }
+    ];
+    let drCur;
+    function initDrawRect() {
+        drCur = drTasks[Math.floor(Math.random()*drTasks.length)];
+        document.getElementById('drTask').innerText = `${drCur.area} ചതുരശ്രസെന്റിമീറ്റർ പരപ്പളവും ${drCur.perim} സെന്റിമീറ്റർ ചുറ്റളവും ഉള്ള ചതുരത്തിന്റെ നീളവും ഉയരവും കണ്ടെത്തുക.`;
+        document.getElementById('drLen').value=''; document.getElementById('drHt').value='';
+    }
+    function checkDrawRect() {
+        const l = parseInt(document.getElementById('drLen').value), h = parseInt(document.getElementById('drHt').value);
+        if ((l===drCur.l && h===drCur.h) || (l===drCur.h && h===drCur.l)) { showToast('ശരി! ✅ 🏆'); setTimeout(initDrawRect, 1300); }
+        else showToast(`തെറ്റാണ്, ഉത്തരം ${drCur.l} × ${drCur.h}`, 2500, false);
+    }
+    initDrawRect();
+
+    /* COMPOSITE SHAPE GAME */
+    const compTasks = [
+        { big:{w:5,h:4}, small:{w:2,h:1}, task:"L" },
+        { big:{w:6,h:5}, small:{w:3,h:2}, task:"L" },
+        { big:{w:4,h:4}, small:{w:1,h:1}, task:"L" }
+    ];
+    let compCur;
+    function initComposite() {
+        compCur = compTasks[Math.floor(Math.random()*compTasks.length)];
+        const scale = 15;
+        const bw = compCur.big.w*scale, bh = compCur.big.h*scale, sw = compCur.small.w*scale, sh = compCur.small.h*scale;
+        document.getElementById('compSvg').innerHTML = `
+        <polygon points="20,20 ${20+bw},20 ${20+bw},${20+sh} ${20+bw-sw},${20+sh} ${20+bw-sw},${20+bh} 20,${20+bh}" fill="#fde68a" stroke="#b45309" stroke-width="3"/>
+        <text x="${20+bw/2}" y="14" text-anchor="middle" font-weight="bold" font-size="12">${compCur.big.w}cm</text>
+        <text x="8" y="${20+bh/2}" text-anchor="middle" font-weight="bold" font-size="12" transform="rotate(-90,8,${20+bh/2})">${compCur.big.h}cm</text>`;
+        document.getElementById('compArea').value=''; document.getElementById('compPerim').value='';
+    }
+    function checkComposite() {
+        const area = (compCur.big.w*compCur.big.h) - (compCur.small.w*compCur.small.h);
+        const perim = (compCur.big.w+compCur.big.h)*2;
+        const a = parseInt(document.getElementById('compArea').value), p = parseInt(document.getElementById('compPerim').value);
+        if (a===area && p===perim) { showToast('ശരി! ✅ 🏆'); setTimeout(initComposite, 1300); }
+        else showToast(`തെറ്റാണ്. പരപ്പളവ്=${area}, ചുറ്റളവ്=${perim}`, 2800, false);
+    }
+    initComposite();
+
+    /* SQUARE COUNT GAME */
+    let sqCountCols, sqCountRows;
+    function initSquareCount() {
+        sqCountCols = Math.floor(Math.random()*5)+3; sqCountRows = Math.floor(Math.random()*4)+2;
+        const grid = document.getElementById('sqCountGrid');
+        grid.style.gridTemplateColumns = `repeat(${sqCountCols}, 24px)`;
+        grid.innerHTML = '';
+        for (let i=0; i<sqCountCols*sqCountRows; i++) { const d = document.createElement('div'); d.style.cssText='width:24px;height:24px;background:#93c5fd;border:1px solid #1e40af;'; grid.appendChild(d); }
+        document.getElementById('sqCountInput').value = '';
+    }
+    function checkSquareCount() { const expected = sqCountCols*sqCountRows; if (parseInt(document.getElementById('sqCountInput').value)===expected) { showToast('ശരി! ✅'); setTimeout(initSquareCount, 1200); } else showToast(`തെറ്റാണ്, ഉത്തരം ${expected}`, 2200, false); }
+    initSquareCount();
+
+    /* MEMORY GAME */
+    const memoryPairs = [
+        {id:1, val:'5×3 ചതുരം', match:'ചുറ്റളവ് 16'}, {id:1, val:'ചുറ്റളവ് 16', match:'5×3 ചതുരം'},
+        {id:2, val:'5×3 ചതുരം', match:'പരപ്പളവ് 15'},
+        {id:3, val:'4×4 സമചതുരം', match:'പരപ്പളവ് 16'}, {id:3, val:'പരപ്പളവ് 16', match:'4×4 സമചതുരം'},
+        {id:4, val:'6×2 ചതുരം', match:'ചുറ്റളവ് 16'}, {id:4, val:'ചുറ്റളവ് 16 ', match:'6×2 ചതുരം'},
+        {id:5, val:'6×2 ചതുരം', match:'പരപ്പളവ് 12'}, {id:5, val:'പരപ്പളവ് 12', match:'6×2 ചതുരം'}
+    ];
+    let flippedCards=[], matchedCount=0, memMoves=0;
+    function initMemoryGame() {
+        const pairs2 = [
+            {id:1, val:'5×3'}, {id:1, val:'ചു:16, പ:15'},
+            {id:2, val:'4×4'}, {id:2, val:'ചു:16, പ:16'},
+            {id:3, val:'6×2'}, {id:3, val:'ചു:16, പ:12'},
+            {id:4, val:'8×5'}, {id:4, val:'ചു:26, പ:40'},
+            {id:5, val:'10×10'}, {id:5, val:'ചു:40, പ:100'},
+            {id:6, val:'7×3'}, {id:6, val:'ചു:20, പ:21'}
+        ];
+        const grid = document.getElementById('memoryGrid'); grid.innerHTML='';
+        flippedCards=[]; matchedCount=0; memMoves=0;
+        document.getElementById('memoryMoves').innerText = 'നീക്കങ്ങൾ: 0';
+        let shuffled = [...pairs2].sort(()=>0.5-Math.random());
+        shuffled.forEach(item=>{ const card=document.createElement('div'); card.className='memory-card text-xs font-bold'; card.dataset.grp=item.id; card.innerHTML=`<div class="content">${item.val}</div>`; card.onclick=()=>flipCard(card); grid.appendChild(card); });
+    }
+    function flipCard(card) {
+        if (flippedCards.length<2 && !card.classList.contains('revealed') && !card.classList.contains('matched')) {
+            card.classList.add('revealed'); flippedCards.push(card);
+            if (flippedCards.length===2) { memMoves++; document.getElementById('memoryMoves').innerText = `നീക്കങ്ങൾ: ${memMoves}`; setTimeout(checkMemoryMatch, 700); }
+        }
+    }
+    function checkMemoryMatch() {
+        const [c1,c2] = flippedCards;
+        if (c1.dataset.grp===c2.dataset.grp) { c1.classList.replace('revealed','matched'); c2.classList.replace('revealed','matched'); matchedCount+=2; if (matchedCount===12) showToast('ഗംഭീരം! കളി പൂർത്തിയാക്കി! 🏆'); }
+        else { c1.classList.remove('revealed'); c2.classList.remove('revealed'); }
+        flippedCards = [];
+    }
+
+    let selL=null, selR=null;
+    function selectMatchItem(side, el) {
+        if (el.classList.contains('matched')) return;
+        document.querySelectorAll(`#match-${side} .match-item:not(.matched)`).forEach(i=>i.classList.remove('selected'));
+        el.classList.add('selected');
+        if (side==='left') selL=el; else selR=el;
+        if (selL && selR) {
+            if (selL.dataset.id===selR.dataset.id) { selL.className='match-item matched'; selR.className='match-item matched'; showToast('ശരിയാണ്! ✅',1000); }
+            else { showToast('തെറ്റാണ്!',1000,false); selL.classList.remove('selected'); selR.classList.remove('selected'); }
+            selL=null; selR=null;
+        }
+    }
+    function resetMatch() { document.querySelectorAll('.match-item').forEach(el=>el.className='match-item'); selL=null; selR=null; }
+
+    const quizData = [
+        { q: "ചതുരത്തിന്റെ ചുറ്റളവ് കണക്കാക്കുന്ന വിധം?", options: ["നീളം × ഉയരം","(നീളം+ഉയരം) × 2","നീളം + ഉയരം","നീളം - ഉയരം"], ans: 1 },
+        { q: "ചതുരത്തിന്റെ പരപ്പളവ് കണക്കാക്കുന്ന വിധം?", options: ["നീളം × ഉയരം","(നീളം+ഉയരം) × 2","നീളം + ഉയരം","നീളം - ഉയരം"], ans: 0 },
+        { q: "6cm, 3cm വശങ്ങളുള്ള ചതുരത്തിന്റെ ചുറ്റളവ്?", options: ["9cm","18cm","18cm²","36cm"], ans: 1 },
+        { q: "6cm, 3cm വശങ്ങളുള്ള ചതുരത്തിന്റെ പരപ്പളവ്?", options: ["9cm²","18cm","18cm²","9cm"], ans: 2 },
+        { q: "1cm വശമുള്ള സമചതുരത്തിന്റെ പരപ്പളവ് എന്ത് പേരിൽ അറിയപ്പെടുന്നു?", options: ["ചുറ്റളവ്","ചതുരശ്രസെന്റിമീറ്റർ","മീറ്റർ","ലിറ്റർ"], ans: 1 },
+        { q: "10cm, 10cm വശങ്ങളുള്ള ചതുരത്തിന്റെ പരപ്പളവ്?", options: ["20cm²","40cm²","100cm²","10cm²"], ans: 2 },
+        { q: "12cm² പരപ്പളവും 14cm ചുറ്റളവും ഉള്ള ചതുരത്തിന്റെ വശങ്ങൾ?", options: ["6,2","4,3","5,7","2,6 അഥവാ 6,2"], ans: 3 },
+        { q: "ഒരു ചതുരത്തിൽ നിന്ന് ചെറിയ ചതുരം വെട്ടിമാറ്റിയാൽ എന്ത് സംഭവിക്കും?", options: ["പരപ്പളവ് കൂടും","പരപ്പളവ് കുറയും, ചുറ്റളവ് മാറില്ല","രണ്ടും കൂടും","രണ്ടും കുറയും"], ans: 1 },
+        { q: "8m, 5m വശങ്ങളുള്ള ചതുരത്തിന്റെ ചുറ്റളവ്?", options: ["13m","26m","40m","40m²"], ans: 1 },
+        { q: "1m വശമുള്ള സമചതുരത്തിന്റെ പരപ്പളവ്?", options: ["1 ചതുരശ്രസെന്റിമീറ്റർ","1 ചതുരശ്രമീറ്റർ","100 ചതുരശ്രമീറ്റർ","1 മീറ്റർ"], ans: 1 },
+        { q: "25m, 15m വശങ്ങളുള്ള ചതുരത്തിന്റെ ചുറ്റളവ്?", options: ["40m","80m","375m","375m²"], ans: 1 },
+        { q: "വശങ്ങളുടെ നീളം സെന്റിമീറ്ററിലാണെങ്കിൽ പരപ്പളവ് ഏത് യൂണിറ്റിൽ?", options: ["മീറ്റർ","ചതുരശ്രമീറ്റർ","ചതുരശ്രസെന്റിമീറ്റർ","സെന്റിമീറ്റർ"], ans: 2 }
+    ];
+    let qIdx=0, qScore=0;
+    function initQuiz() { qIdx=0; qScore=0; document.getElementById('quizResultArea').style.display='none'; document.getElementById('quizQuestionArea').style.display='block'; loadQuestion(); }
+    function loadQuestion() {
+        document.getElementById('quizProgress').innerText = `ചോദ്യം ${qIdx+1} / ${quizData.length}`;
+        const qD = quizData[qIdx];
+        document.getElementById('questionText').innerText = `${qIdx+1}. ${qD.q}`;
+        const og = document.getElementById('optionsGrid'); og.innerHTML='';
+        qD.options.forEach((opt,i)=>{ const btn=document.createElement('button'); btn.className='quiz-opt py-4 text-lg border-2 hover:bg-gray-100 transition'; btn.innerText=opt; btn.onclick=()=>checkQuiz(i,btn); og.appendChild(btn); });
+    }
+    function checkQuiz(sIdx, btn) {
+        const cIdx = quizData[qIdx].ans; const btns = document.querySelectorAll('#optionsGrid .quiz-opt'); btns.forEach(b=>b.disabled=true);
+        if (sIdx===cIdx) { btn.classList.add('bg-green-100','border-green-500'); qScore++; showToast('ശരി! 🎉',800); }
+        else { btn.classList.add('bg-red-100','border-red-500'); btns[cIdx].classList.add('bg-green-100','border-green-500'); showToast('തെറ്റ്!',800,false); }
+        setTimeout(()=>{ qIdx++; if (qIdx<quizData.length) loadQuestion(); else { document.getElementById('quizQuestionArea').style.display='none'; document.getElementById('quizResultArea').style.display='block'; document.getElementById('finalScore').innerText=qScore; document.getElementById('quizProgress').innerText='പൂർത്തിയായി'; } }, 1200);
+    }
+
+    function downloadPDF() {
+        const element = document.getElementById('printableQP');
+        html2pdf().set({ margin:15, filename:'Std5_Maths_Unit10_Test.pdf', html2canvas:{scale:2}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'} }).from(element).save();
+    }
+</script>
+</body>
+</html>
